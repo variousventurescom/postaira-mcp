@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "postaira": {
+      "url": "https://member.postaira.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:POSTAIRA_API_KEY}"
+      }
+    }
+  }
+}

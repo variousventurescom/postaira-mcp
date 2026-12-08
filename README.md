@@ -1,6 +1,6 @@
 # Postaira AI memory
 
-Postaira AI memory gives all your AI tools one shared memory. Claude, ChatGPT, Claude Code, Cursor and your own scripts save what they learn about you and your work to your [Postaira](https://postaira.com) account, and find it again later, whichever tool saved it. You can read, search, retag, edit or delete any memory in Postaira, and you choose what each tool can see.
+Postaira AI memory gives all your AI tools one shared memory. Claude, ChatGPT, Claude Code, Cursor, Muse and your own scripts save what they learn about you and your work to your [Postaira](https://postaira.com) account, and find it again later, whichever tool saved it. You can read, search, retag, edit or delete any memory in Postaira, and you choose what each tool can see.
 
 This repository holds the public setup guide, reference docs and examples. The full guide is also at **https://postaira.com/docs/ai-memory/**.
 
@@ -13,7 +13,14 @@ You'll need a Postaira account: [sign up](https://member.postaira.com/signup) or
 
 ### Claude
 
-Open **Customize → Connectors**, click **+ Add**, then **Add custom connector**. Name it Postaira, paste `https://member.postaira.com/mcp` and click **Continue**. Keep sign-in on. On Team and Enterprise plans an Owner adds the connector under **Organization settings → Connectors**, then each member clicks **Connect**. ([Claude help](https://support.claude.com/en/articles/11175166))
+1. Open **Customize → Connectors**, click **+ Add**, then **Add custom connector**.
+2. Paste `https://member.postaira.com/mcp` and click **Continue**.
+3. Check the name Claude filled in.
+4. Under **Sign-in method**, choose **OAuth**, then **Automatic registration (DCR)**. Postaira doesn't support Claude's own OAuth client (CIMD) yet.
+5. Click **Add**. Claude sends you to Postaira to choose what it can see and approve (if not, click **Connect**).
+6. In a chat, click **+** → **Connectors** and turn Postaira on.
+
+The Free plan allows one custom connector. On Team and Enterprise plans an Owner adds it under **Organization settings → Connectors** → **Add** → **Custom** → **Web**, then each member clicks **Connect** under **Customize → Connectors**. ([Claude help](https://support.claude.com/en/articles/11175166))
 
 ### ChatGPT
 
@@ -42,6 +49,16 @@ Add this to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (one proj
 ```
 
 An API-key version is in [examples/cursor-mcp.json](examples/cursor-mcp.json). ([Cursor docs](https://cursor.com/docs/context/mcp))
+
+### Muse (Meta)
+
+Muse adds unlisted services as custom connectors that you set up by asking it in a chat. Use an API key:
+
+1. In Postaira, open **Settings → Connected AI tools**, click **Create API key**, choose what Muse may see, and copy the key.
+2. In a Muse chat, ask: "Create a custom connector for the Postaira MCP server at https://member.postaira.com/mcp. It uses Streamable HTTP and an API key sent as the header Authorization: Bearer followed by the key."
+3. When Muse asks for the key, paste it only into Muse's secure credential prompt, never into the chat.
+
+Meta doesn't review custom connectors. To disconnect, remove it under **Settings → Connectors** in Muse and revoke the key in Postaira. ([Meta help](https://www.meta.com/help/artificial-intelligence/1687253048996149/))
 
 ### Other MCP clients
 

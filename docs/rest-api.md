@@ -18,11 +18,17 @@ export POSTAIRA_API_KEY=PASTE_YOUR_KEY_HERE
 
 Tags start with `#`, which must be sent as `%23` in a URL. The examples use `curl -G --data-urlencode` so curl encodes them for you.
 
+## Start
+
+### GET /start
+
+What a tool needs at the start of a conversation: `{ instructions, counts, tags, core }`, the same as the MCP tool `memory_start`.
+
 ## Memories
 
 ### POST /memories
 
-Save a memory. Body: `content` (required), `tags`, `stage` (`"short"`, the default, or `"long"`), `linkedNote`. Returns **201** and the memory.
+Save a memory. Body: `content` (required), `tags`, `stage` (`"short"`, the default, or `"long"`), `linkedNote`, `allowDuplicate`. Returns **201** and the memory, or **409** `likely_duplicate` when a memory this key can read has the same text or the same meaning (see [tools.md](tools.md#memory_save)).
 
 ```sh
 curl -sS https://member.postaira.com/api/agent/v1/memories \
@@ -162,6 +168,7 @@ Errors look like `{ "error": "<code>", "message": "..." }`, sometimes with extra
 | 403 | `dream_not_allowed` | The key doesn't have Can dream. |
 | 404 | `not_found` | No such memory, note or run, or this key can't see it. |
 | 409 | `version_conflict` | The memory changed since your `baseVersion`. `current` holds it as it is now. |
+| 409 | `likely_duplicate` | A memory this key can read already says the same thing. `existing` holds it and `similarity` how close it is (1 for identical text). Update it, or resend with `allowDuplicate: true`. |
 | 409 | `dream_in_progress` | This key already has an open dream run. Finish it, or wait: runs close themselves after an hour. |
 | 409 | `dream_closed` | The run is already finished. |
 | 409 | `invalid_source` | A source isn't a short-term memory that's still unconsolidated and unarchived. |

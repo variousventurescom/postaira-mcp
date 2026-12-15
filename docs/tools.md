@@ -6,6 +6,7 @@ The tools a connection sees depend on its settings:
 
 - Every connection gets the seven memory tools.
 - `note_get` is listed only when the connection has note access (anything other than "No notes").
+- `note_create`, `note_append` and `note_update` are listed only when it also has note write access, and `note_delete` only with **Can delete notes**.
 - The five dream tools and the `dream` prompt are listed only when the connection has **Can dream**.
 
 On connect, the server's `instructions` are Postaira's built-in guide for using the memory, plus the user's own rules for AI tools when they've set any (see the README's "How your AI tools use it"). `memory_start` returns the same text.
@@ -121,17 +122,58 @@ Returns `{ id, deletedAt }`. The account owner can restore the memory from the P
 
 No inputs. Returns `{ tags }`: every tag used on the memories this connection can read, sorted. Use it to file new memories consistently.
 
-## Note tool
+## Note tools
+
+Text sent to the write tools is plain text, one paragraph per line, with simple Markdown: `#` headings, `-` bullets, `1.` numbered lists, `- [ ]` checklists, `**bold**`, `*italic*`, `` `code` `` and `[links](https://...)`. Anything else is kept as plain text.
 
 ### note_get
 
-Read one of the user's notes that this connection is allowed to see. Notes are read-only: there are no tools to create or change them.
+Read one of the user's notes that this connection is allowed to see.
 
 | Input | Type | Notes |
 |---|---|---|
 | `id` | string, required | From a search result of type `"note"`, or a memory's `linkedNote`. |
 
-Returns `{ id, title, tags, text, updatedAt }`: the note's title entries, its `#` tags and its plain text. A note the connection can't see returns `not_found`, exactly like a note that doesn't exist.
+Returns `{ id, title, tags, text, updatedAt, version }`: the note's title entries, its `#` tags, its plain text, and a `version` to send as `baseVersion` when editing. A note the connection can't see returns `not_found`, exactly like a note that doesn't exist.
+
+### note_create
+
+| Input | Type | Notes |
+|---|---|---|
+| `title` | string | A heading at the top of the note. |
+| `content` | string | The text. Needed unless there's a title. |
+| `tags` | string[] | With tag-limited write access, at least one must be inside it. |
+
+Returns the new note, as for `note_get`.
+
+### note_append
+
+| Input | Type | Notes |
+|---|---|---|
+| `id` | string, required | |
+| `content` | string, required | Added at the end; everything already in the note stays. |
+| `baseVersion` | string | Optional: add only if the note hasn't changed since. |
+
+### note_update
+
+| Input | Type | Notes |
+|---|---|---|
+| `id` | string, required | |
+| `baseVersion` | string, required | From `note_get`. |
+| `content` | string | Replaces all the text, including formatting and images it doesn't repeat. |
+| `tags` | string[] | Replaces the note's tags. Not allowed on a note shared with the user. |
+
+A note that changed since `baseVersion` gives `version_conflict` with the current note in `data.current`.
+
+### note_delete
+
+| Input | Type |
+|---|---|
+| `id` | string, required |
+
+Returns `{ id, deleted: true }`. Only the user's own notes. Deleting removes the note, its files and its History.
+
+Every write is refused with `note_open` while the user has the note open in Postaira, and with `out_of_scope` outside the connection's write access.
 
 ## Dream tools
 

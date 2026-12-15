@@ -11,6 +11,8 @@ Each connected tool (an OAuth sign-in or an API key) has its own settings. You c
 | Memory read access | All memories |
 | Memory write access | All memories |
 | Can dream | Off |
+| Note write access | Read only |
+| Can delete notes | Off |
 
 ## Note access
 
@@ -27,6 +29,15 @@ Note access is always read-only. Tools can't create, change or delete notes.
 ## Include notes shared with me
 
 Off by default, so a tool only sees notes you own. When on, it also covers notes that reach you through sharing: notes shared with you directly, shares you accepted and tags shared with you. With "Only notes under these tags", a shared note still has to carry one of the granted tags itself. The box only applies when note access isn't "No notes".
+
+## Note write access and Can delete notes
+
+**Read only** by default. **Write notes under these tags** or **Write every note it can read** lets the tool create, add to, edit and retag notes (`note_create`, `note_append`, `note_update`). A tool only writes notes it can also read under note access; with tags, a note needs one of them, as for reading.
+
+- Before a tool changes a note, Postaira keeps the user's text as a version, and the tool's change is a version of its own, named after the tool, so both show in the note's History.
+- While the user has a note open in Postaira, writes to it are refused with `note_open`.
+- With "Include notes shared with me", a tool can add to or edit a shared note only if the share lets the user edit it. It can't retag or delete someone else's note.
+- **Can delete notes** (off by default) adds `note_delete`. Deleting removes the note, its files and its History, and can't be undone in Postaira.
 
 ## Memory read access and memory write access
 

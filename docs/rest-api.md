@@ -124,12 +124,30 @@ curl -sS https://member.postaira.com/api/agent/v1/tags \
 
 ### GET /notes/{id}
 
-Needs note access. Returns `{ id, title, tags, text, updatedAt }`. A note the key can't see returns 404, like one that doesn't exist.
+Needs note access. Returns `{ id, title, tags, text, updatedAt, version }`. A note the key can't see returns 404, like one that doesn't exist.
 
 ```sh
 curl -sS https://member.postaira.com/api/agent/v1/notes/PASTE_NOTE_ID_HERE \
   -H "Authorization: Bearer $POSTAIRA_API_KEY"
 ```
+
+### POST /notes
+
+Needs note write access. Body: `title`, `content`, `tags` (see [tools.md](tools.md#note_create)). Returns **201** and the note.
+
+### POST /notes/{id}/append
+
+Body: `content` (required), `baseVersion` (optional). Returns the note.
+
+### PATCH /notes/{id}
+
+Body: `baseVersion` (required) and any of `content` (replaces all the text) and `tags` (replaces the tags). Returns the note, or **409** `version_conflict` with `current`.
+
+### DELETE /notes/{id}
+
+Needs **Can delete notes**. Returns `{ id, deleted: true }`.
+
+Note writes return **409** `note_open` while the user has the note open in Postaira, **403** `note_write_not_allowed` / `note_delete_not_allowed` without the permission, and **403** `out_of_scope` outside write access.
 
 ## Dreaming
 
@@ -169,6 +187,9 @@ Errors look like `{ "error": "<code>", "message": "..." }`, sometimes with extra
 | 404 | `not_found` | No such memory, note or run, or this key can't see it. |
 | 409 | `version_conflict` | The memory changed since your `baseVersion`. `current` holds it as it is now. |
 | 409 | `likely_duplicate` | A memory this key can read already says the same thing. `existing` holds it and `similarity` how close it is (1 for identical text). Update it, or resend with `allowDuplicate: true`. |
+| 409 | `note_open` | The user has this note open in Postaira. Try again later; nothing was changed. |
+| 403 | `note_write_not_allowed` | This key can't write notes. |
+| 403 | `note_delete_not_allowed` | This key can't delete notes. |
 | 409 | `dream_in_progress` | This key already has an open dream run. Finish it, or wait: runs close themselves after an hour. |
 | 409 | `dream_closed` | The run is already finished. |
 | 409 | `invalid_source` | A source isn't a short-term memory that's still unconsolidated and unarchived. |
